@@ -33,7 +33,7 @@ export default function Tasks({ tasks, error, add, update, remove }) {
       {tasks.length === 0 && <p className="text-slate-400">No tasks yet. Add your first one above.</p>}
       <ul className="space-y-2">
         {tasks.map((t) => (
-          <li key={t.id} className="field flex items-center gap-3">
+          <li key={t.id} className="field flex flex-wrap items-center gap-3">
             <input type="checkbox" className="size-5 accent-violet-500" checked={t.done} onChange={() => update(t.id, { done: !t.done })} aria-label={`Complete ${t.title}`} />
             {editing?.id === t.id ? (
               <form onSubmit={saveEdit} className="flex flex-1 gap-2">
@@ -44,6 +44,7 @@ export default function Tasks({ tasks, error, add, update, remove }) {
               <>
                 <span className={`flex-1 break-words min-w-0 ${t.done ? "text-slate-500 line-through" : ""}`}>{t.title}</span>
                 <span className="text-sm text-slate-400">{t.priority}</span>
+                <input type="date" className="field text-sm" value={t.due || ""} onChange={(e) => update(t.id, { due: e.target.value || null })} aria-label={`Due date for ${t.title}`} />
                 <button onClick={() => setEditing({ id: t.id, title: t.title })} aria-label="Edit"><Pencil size={16} /></button>
               </>
             )}
