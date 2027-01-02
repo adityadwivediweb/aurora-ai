@@ -20,3 +20,9 @@ def create_tables():
         priority text NOT NULL,
         done boolean NOT NULL DEFAULT false,
         created_at timestamptz NOT NULL DEFAULT now())""")
+    query("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS due date")  # keeps existing tasks
+    query("""CREATE TABLE IF NOT EXISTS goals (
+        id uuid PRIMARY KEY,
+        title text NOT NULL,
+        student text NOT NULL,
+        deadline date NOT NULL)""")

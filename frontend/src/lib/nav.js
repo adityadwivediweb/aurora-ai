@@ -3,7 +3,7 @@ import { LayoutDashboard, Bot, ListChecks, Telescope, Code2, GraduationCap, Libr
 // One list drives the sidebar, the placeholder pages and the module cards.
 export const NAV = [
   { slug: "", label: "Overview", icon: LayoutDashboard },
-  { slug: "assistant", label: "AI Assistant", icon: Bot, phase: 2 },
+  { slug: "assistant", label: "AI Assistant", icon: Bot },
   { slug: "lifeos", label: "LifeOS", icon: ListChecks },
   { slug: "upsc", label: "UPSC", icon: Landmark },
   { slug: "research", label: "Research Lab", icon: Telescope, phase: 3 },

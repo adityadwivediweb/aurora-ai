@@ -32,10 +32,11 @@ export function useTasks() {
 
   return {
     tasks, error,
-    add: async (title, priority) => {
+    add: async (title, priority, due = null) => {
       try {
-        const task = await send("", "POST", { id: crypto.randomUUID(), title, priority, done: false });
+        const task = await send("", "POST", { id: crypto.randomUUID(), title, priority, due, done: false });
         setTasks((t) => [task, ...t]);
+        return true;
       } catch { fail(); }
     },
     update: async (id, changes) => {
