@@ -6,7 +6,7 @@ export const NAV = [
   { slug: "assistant", label: "AI Assistant", icon: Bot },
   { slug: "lifeos", label: "LifeOS", icon: ListChecks },
   { slug: "upsc", label: "UPSC", icon: Landmark },
-  { slug: "research", label: "Research Lab", icon: Telescope, phase: 3 },
+  { slug: "research", label: "Research Lab", icon: Telescope },
   { slug: "code", label: "Code Studio", icon: Code2, phase: 4 },
   { slug: "skilltwin", label: "SkillTwin", icon: GraduationCap, phase: 5 },
   { slug: "knowledge", label: "Knowledge Hub", icon: Library, phase: 3 },

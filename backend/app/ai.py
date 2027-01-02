@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 import httpx
 from pydantic import BaseModel, Field, TypeAdapter
@@ -14,19 +15,26 @@ class Suggestion(BaseModel):
 
 
 # The only file that knows about Gemini, so the provider is easy to change.
-def suggest_tasks(text: str, today: date):
+def generate(prompt: str, as_json: bool = False) -> str:
     key = os.environ["GEMINI_API_KEY"]
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    prompt = (f"Today is {today:%A} {today}. Turn this request into 1 to 7 short study or life tasks. "
-              "Reply with a JSON array of objects with title, priority (High, Medium or Low) "
-              f"and due (YYYY-MM-DD or null).\nRequest: {text}")
-    res = httpx.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": key},
-        json={"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"responseMimeType": "application/json"}},
-        timeout=60,
-    )
+    for attempt in range(3):
+        res = httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": key},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"responseMimeType": "application/json" if as_json else "text/plain"}},
+            timeout=60,
+        )
+        if res.status_code != 503 or attempt == 2:
+            break
+        time.sleep(2 * (attempt + 1))  # Google is busy: wait, then retry
     res.raise_for_status()
-    reply = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+    return res.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def suggest_tasks(text: str, today: date):
+    reply = generate(f"Today is {today:%A} {today}. Turn this request into 1 to 7 short study or life tasks. "
+                     "Reply with a JSON array of objects with title, priority (High, Medium or Low) "
+                     f"and due (YYYY-MM-DD or null).\nRequest: {text}", as_json=True)
     return TypeAdapter(list[Suggestion]).validate_python(json.loads(reply))[:7]

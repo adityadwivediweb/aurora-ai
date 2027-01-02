@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .ai import suggest_tasks
 from .database import create_tables, query
+from .research import run_research
 
 Priority = Literal["High", "Medium", "Low"]
 
@@ -107,3 +108,29 @@ def assistant(m: Message):  # only suggests; nothing is saved until you approve 
     except Exception as e:
         print("AI error:", type(e).__name__, e)
         raise HTTPException(502, "The AI request failed. The backend terminal shows why.")
+
+
+class Topic(BaseModel):
+    topic: str = Field(min_length=3, max_length=300)
+
+
+@app.get("/research")
+def list_research():
+    return query("SELECT * FROM research ORDER BY created_at DESC LIMIT 20")
+
+
+@app.post("/research")
+def new_research(t: Topic):
+    try:
+        return run_research(t.topic)
+    except KeyError as e:
+        raise HTTPException(503, f"Missing {e} (check backend/.env and restart).")
+    except Exception as e:
+        print("Research error:", type(e).__name__, e)
+        raise HTTPException(502, "Research failed. The backend terminal shows why.")
+
+
+@app.delete("/research/{research_id}")
+def delete_research(research_id: int):
+    query("DELETE FROM research WHERE id=%s", (research_id,))
+    return {"ok": True}

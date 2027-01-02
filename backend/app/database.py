@@ -26,3 +26,9 @@ def create_tables():
         title text NOT NULL,
         student text NOT NULL,
         deadline date NOT NULL)""")
+    query("""CREATE TABLE IF NOT EXISTS research (
+        id serial PRIMARY KEY,
+        topic text NOT NULL,
+        summary text NOT NULL,
+        sources jsonb NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now())""")
