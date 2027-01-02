@@ -10,6 +10,6 @@ export const NAV = [
   { slug: "code", label: "Code Studio", icon: Code2, phase: 4 },
   { slug: "skilltwin", label: "SkillTwin", icon: GraduationCap, phase: 5 },
   { slug: "knowledge", label: "Knowledge Hub", icon: Library, phase: 3 },
-  { slug: "documents", label: "My Documents", icon: FileText, phase: 3 },
+  { slug: "documents", label: "My Documents", icon: FileText },
   { slug: "settings", label: "Settings", icon: Settings, phase: 2 },
 ];
