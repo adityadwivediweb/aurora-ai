@@ -32,3 +32,10 @@ def create_tables():
         summary text NOT NULL,
         sources jsonb NOT NULL,
         created_at timestamptz NOT NULL DEFAULT now())""")
+    query("""CREATE TABLE IF NOT EXISTS documents (
+        id serial PRIMARY KEY, name text NOT NULL)""")
+    query("""CREATE TABLE IF NOT EXISTS chunks (
+        id serial PRIMARY KEY,
+        document_id int NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+        page int NOT NULL,
+        content text NOT NULL)""")

@@ -10,6 +10,9 @@ from pydantic import BaseModel, Field
 from .ai import suggest_tasks
 from .database import create_tables, query
 from .research import run_research
+from .documents import router as documents_router
+from .skilltwin import router as skilltwin_router
+from .code import router as code_router
 
 Priority = Literal["High", "Medium", "Low"]
 
@@ -38,6 +41,11 @@ app = FastAPI(title="Aurora API", lifespan=lifespan)
 # Only our frontend's address may call this API from a browser.
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],
                    allow_methods=["*"], allow_headers=["*"])
+
+
+app.include_router(documents_router)
+app.include_router(skilltwin_router)
+app.include_router(code_router)
 
 
 @app.get("/tasks")
@@ -95,7 +103,7 @@ def delete_goal(goal_id: UUID):
 
 
 class Message(BaseModel):
-    text: str = Field(min_length=1, max_length=500)
+    text: str = Field(min_length=1, max_length=1000)
     today: date
 
 
@@ -111,7 +119,8 @@ def assistant(m: Message):  # only suggests; nothing is saved until you approve 
 
 
 class Topic(BaseModel):
-    topic: str = Field(min_length=3, max_length=300)
+    topic: str = Field(min_length=2, max_length=1000)
+    history: list[str] = Field(default=[], max_length=6)
 
 
 @app.get("/research")
@@ -122,7 +131,7 @@ def list_research():
 @app.post("/research")
 def new_research(t: Topic):
     try:
-        return run_research(t.topic)
+        return run_research(t.topic, t.history)
     except KeyError as e:
         raise HTTPException(503, f"Missing {e} (check backend/.env and restart).")
     except Exception as e:

@@ -36,10 +36,11 @@ export default function Assistant() {
     <>
       <h1 className="text-3xl font-bold">AI Assistant</h1>
       <form onSubmit={ask} className="panel flex flex-wrap gap-2">
-        <input className="field flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Revise Physiology tomorrow" aria-label="Your request" maxLength={500} required />
+        <input className="field flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Revise Physiology tomorrow" aria-label="Your request" maxLength={1000} required />
         <button className="btn" disabled={busy}>Suggest tasks</button>
       </form>
       <p role="status">{error || status}</p>
+      {ideas.length > 1 && <button className="btn" onClick={async () => { for (const i of ideas) await approve(i); }}>Add all {ideas.length}</button>}
       {ideas.map((i, n) => (
         <div key={n} className="panel flex flex-wrap items-center justify-between gap-3">
           <span>{i.title} ({i.priority}{i.due ? `, due ${i.due}` : ""})</span>

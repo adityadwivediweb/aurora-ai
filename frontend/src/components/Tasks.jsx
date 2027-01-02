@@ -34,7 +34,7 @@ export default function Tasks({ tasks, error, add, update, remove }) {
       <ul className="space-y-2">
         {tasks.map((t) => (
           <li key={t.id} className="field flex flex-wrap items-center gap-3">
-            <input type="checkbox" className="size-5 accent-violet-500" checked={t.done} onChange={() => update(t.id, { done: !t.done })} aria-label={`Complete ${t.title}`} />
+            <input type="checkbox" className="size-5 accent-sky-400" checked={t.done} onChange={() => update(t.id, { done: !t.done })} aria-label={`Complete ${t.title}`} />
             {editing?.id === t.id ? (
               <form onSubmit={saveEdit} className="flex flex-1 gap-2">
                 <input autoFocus className="field flex-1" value={editing.title} onChange={(e) => setEditing({ id: t.id, title: e.target.value })} aria-label="Edit title" />

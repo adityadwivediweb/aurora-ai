@@ -34,7 +34,10 @@ def generate(prompt: str, as_json: bool = False) -> str:
 
 
 def suggest_tasks(text: str, today: date):
-    reply = generate(f"Today is {today:%A} {today}. Turn this request into 1 to 7 short study or life tasks. "
-                     "Reply with a JSON array of objects with title, priority (High, Medium or Low) "
-                     f"and due (YYYY-MM-DD or null).\nRequest: {text}", as_json=True)
-    return TypeAdapter(list[Suggestion]).validate_python(json.loads(reply))[:7]
+    reply = generate(
+        f"Today is {today:%A} {today}. You are a planner. Follow the request exactly: its subjects, "
+        "number of days, dates, hours and order. Do not add other topics. Make up to 30 tasks; for a "
+        "multi-day plan cover every day. Put any time or duration in the title. "
+        "Reply with a JSON array of objects with title (under 150 characters), priority (High, Medium "
+        f"or Low) and due (YYYY-MM-DD or null).\nRequest: {text}", as_json=True)
+    return TypeAdapter(list[Suggestion]).validate_python(json.loads(reply))[:30]
